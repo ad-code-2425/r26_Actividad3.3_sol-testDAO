@@ -6,6 +6,7 @@ import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 
 
 import com.example.hibernate.model.Ciclo;
+import com.example.hibernate.model.Profesor;
 
 
 public class HibernateUtil {
@@ -25,7 +26,8 @@ public class HibernateUtil {
             // Build SessionFactory using the service registry
             sessionFactory = new org.hibernate.boot.MetadataSources(serviceRegistry)             
                     .addAnnotatedClass(Ciclo.class)
-                 
+                    .addAnnotatedClass(Profesor.class)
+                 //Aquí deberían añadirse las demás clases persistentes anotadas
                     .buildMetadata()
                     .buildSessionFactory();
         } catch (Exception ex) {
