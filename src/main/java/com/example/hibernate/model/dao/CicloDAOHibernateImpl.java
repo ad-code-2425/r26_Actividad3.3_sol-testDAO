@@ -9,6 +9,7 @@ import org.hibernate.query.Query;
 
 import com.example.hibernate.model.Ciclo;
 
+import jakarta.persistence.EntityNotFoundException;
 
 public class CicloDAOHibernateImpl implements ICicloDAO {
 
@@ -46,17 +47,33 @@ public class CicloDAOHibernateImpl implements ICicloDAO {
         }
     }
 
+    // @Override
+    // public void delete(Ciclo ciclo) {
+    // Transaction tx = null;
+    // try (Session session = sessionFactory.openSession()) {
+    // tx = session.beginTransaction();
+    // session.remove(ciclo);
+    // tx.commit();
+    // } catch (Exception e) {
+    // if (tx != null)
+    // tx.rollback();
+    // e.printStackTrace();
+    // }
+    // }
+
     @Override
     public void delete(Ciclo ciclo) {
-        Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
-            tx = session.beginTransaction();
-            session.remove(ciclo);
+            // Primero buscamos si existe, **fuera de la transacción** (solo lectura)
+            Ciclo managed = session.get(Ciclo.class, ciclo.getIdCiclo());
+            if (managed == null) {
+                throw new IllegalArgumentException("No existe ningún Ciclo con id " + ciclo.getIdCiclo());
+            }
+
+            // Ahora abrimos la transacción para borrar
+            Transaction tx = session.beginTransaction();
+            session.remove(managed);
             tx.commit();
-        } catch (Exception e) {
-            if (tx != null)
-                tx.rollback();
-            e.printStackTrace();
         }
     }
 
@@ -74,4 +91,5 @@ public class CicloDAOHibernateImpl implements ICicloDAO {
             return query.list();
         }
     }
+
 }
